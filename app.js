@@ -1332,7 +1332,9 @@
       el('div', { class: 'hint-box', style: { marginBottom: '12px' } },
         'Firebase Realtime Database 주소를 넣으면 하객 각자의 폰과 메인 화면이 실시간으로 연결됩니다. ',
         el('b', { text: '비워 두면 이 브라우저 안에서만' }),
-        ' 동작해요(같은 브라우저 탭끼리 테스트용).'
+        ' 동작해요(같은 브라우저 탭끼리 테스트용).',
+        el('br'),
+        '※ 앱 안의 미니앱 화면은 미리보기용이라 다른 폰과 연결되지 않습니다. 실제 예식 진행은 GitHub Pages 주소를 브라우저에서 열어 주세요.'
       ),
       el('div', { class: 'field' }, el('span', { text: 'Firebase Realtime Database URL' }), dbInput),
       el('div', { class: 'form-actions', style: { marginTop: '10px' } },
