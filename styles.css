@@ -255,6 +255,8 @@ input, textarea, select { font: inherit; color: inherit; }
 .podium-col.p2 .podium-bar { height: clamp(92px, 15vh, 166px); }
 .podium-col.p3 .podium-bar { height: clamp(74px, 12vh, 132px); }
 .podium-col .crown { font-size: clamp(16px, 1.8vw, 26px); }
+.podium.few { display: flex; justify-content: center; gap: clamp(10px, 2vw, 26px); }
+.podium.few .podium-col { flex: 0 1 240px; }
 .final-list { max-height: 30vh; overflow: auto; border-top: 1px solid var(--line); }
 .final-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #F0E8E0; font-size: 14px; align-items: center; }
 .final-row .rank { color: var(--dark-taupe); font-weight: 700; font-size: 13px; }
@@ -285,7 +287,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .mark.ok { color: var(--sage); }
 .mark.no { color: var(--rose); }
 .rank-row.top1 .rk { color: #B08A5E; font-weight: 700; }
-.side-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 8px; }
+.side-empty { flex: 1; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 13px; padding: 28px 8px; white-space: pre-line; }
 .side-foot { border-top: 1px solid var(--line); padding-top: 10px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
 
 /* 하단 컨트롤 */

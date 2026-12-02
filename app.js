@@ -700,13 +700,14 @@
       return wrap;
     }
 
-    var podium = el('div', { class: 'podium' });
-    [1, 0, 2].forEach(function (idx) {
+    var podium = el('div', { class: 'podium' + (top.length < 3 ? ' few' : '') });
+    var order = [1, 0, 2];
+    order.forEach(function (idx) {
       var g = top[idx];
-      if (!g) { podium.appendChild(el('div', {})); return; }
+      if (!g) return;
       var place = idx + 1;
       podium.appendChild(el('div', { class: 'podium-col p' + place },
-        el('div', { class: 'crown', text: place === 1 ? '👑' : place === 2 ? '🤍' : '🤍' }),
+        el('div', { class: 'crown', text: place === 1 ? '👑' : '🤍' }),
         el('div', { class: 'podium-name', text: g.name }),
         el('div', { class: 'podium-score', text: g.score + '점' }),
         el('div', { class: 'podium-bar', text: String(place) })
