@@ -179,20 +179,40 @@
     return u.toString();
   }
 
-  function copyText(text) {
+  function copyText(text, node) {
     function fallback() {
-      var ta = el('textarea', { style: { position: 'fixed', opacity: '0', left: '-9999px' } });
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      toast(ok ? '복사했어요' : '복사가 안 되면 주소를 길게 눌러 복사해 주세요');
+      var selected = false;
+      if (node && typeof document.createRange === 'function') {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(node);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          selected = true;
+        } catch (e) {}
+      }
+      toast(selected ? '주소를 선택했어요. 길게 눌러 복사해 주세요' : '주소를 길게 눌러 복사해 주세요');
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast('복사했어요'); }, fallback);
+      try {
+        navigator.clipboard.writeText(text).then(function () { toast('복사했어요'); }, fallback);
+      } catch (e) { fallback(); }
     } else fallback();
+  }
+
+  function switchMode(mode) {
+    if (['host', 'guest', 'admin'].indexOf(mode) < 0) return;
+    App.mode = mode;
+    ['screen-host', 'screen-guest', 'screen-admin'].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node) node.hidden = (id !== 'screen-' + mode);
+    });
+    document.body.setAttribute('data-mode', mode);
+    try { history.replaceState(null, '', hostUrl(mode)); } catch (e) {}
+    if (mode === 'admin') App.adminDraft = null;
+    try { window.scrollTo(0, 0); } catch (e) {}
+    render();
   }
 
   /* =========================================================
@@ -467,13 +487,14 @@
     var pop = $('#menuPop');
     clear(pop);
     var items = [
-      { label: '메인 화면', href: hostUrl('host') },
-      { label: '문제 관리', href: hostUrl('admin') },
-      { label: '하객 화면 미리보기', href: hostUrl('guest') },
+      { label: '메인 화면', mode: 'host' },
+      { label: '문제 관리', mode: 'admin' },
+      { label: '하객 화면 열기', href: guestUrl() },
       { label: '설정 · Firebase 연결', action: openSettings }
     ];
     items.forEach(function (it) {
-      if (it.href) pop.appendChild(el('a', { href: it.href, text: it.label }));
+      if (it.href) pop.appendChild(el('a', { href: it.href, target: '_blank', rel: 'noopener', text: it.label }));
+      else if (it.mode) pop.appendChild(el('button', { type: 'button', text: it.label, onclick: function () { pop.hidden = true; switchMode(it.mode); } }));
       else pop.appendChild(el('button', { type: 'button', text: it.label, onclick: function () { pop.hidden = true; it.action(); } }));
     });
   }
@@ -551,8 +572,8 @@
       qrWrap,
       el('p', { class: 'qr-hint', text: '카메라로 QR을 찍으면 바로 참여 화면이 열립니다' }),
       el('div', { class: 'qr-url-row' },
-        el('div', { class: 'qr-url', text: guestUrl() }),
-        el('button', { class: 'btn btn-sm', type: 'button', text: '복사', onclick: function () { copyText(guestUrl()); } })
+        el('div', { class: 'qr-url', id: 'qrUrlText', text: guestUrl() }),
+        el('button', { class: 'btn btn-sm', type: 'button', text: '복사', onclick: function () { copyText(guestUrl(), $('#qrUrlText')); } })
       )
     );
 
@@ -764,8 +785,7 @@
     bar.appendChild(btn('정답 공개', 'reveal', true, meta.phase !== 'question'));
     bar.appendChild(btn('최종 결과', 'final', false, meta.phase === 'final'));
     bar.appendChild(el('span', { class: 'spacer' }));
-    bar.appendChild(btn('문제 관리', 'admin'));
-    bar.appendChild(btn('설정', 'settings'));
+    bar.appendChild(btn('문제 관리', 'admin'));    bar.appendChild(btn('설정', 'settings'));
     bar.appendChild(btn('세션 초기화', 'reset', false, false, true));
 
     bar.addEventListener('click', function (ev) {
@@ -781,7 +801,7 @@
       }
       else if (act === 'reveal') reveal();
       else if (act === 'final') toFinal();
-      else if (act === 'admin') location.href = hostUrl('admin');
+      else if (act === 'admin') switchMode('admin');
       else if (act === 'settings') openSettings();
       else if (act === 'reset') resetSession();
     });
@@ -1043,8 +1063,8 @@
         el('div', { class: 'admin-sub', text: '질문·보기·정답·배점을 준비하세요. 저장하면 메인 화면과 하객 화면에 바로 반영됩니다.' })
       ),
       el('div', { class: 'form-actions' },
-        el('button', { class: 'btn btn-sm', type: 'button', text: '메인 화면', onclick: function () { location.href = hostUrl('host'); } }),
-        el('button', { class: 'btn btn-sm', type: 'button', text: '하객 화면', onclick: function () { location.href = hostUrl('guest'); } })
+        el('button', { class: 'btn btn-sm', type: 'button', text: '메인 화면', onclick: function () { switchMode('host'); } }),
+        el('a', { class: 'btn btn-sm', href: guestUrl(), target: '_blank', rel: 'noopener', text: '하객 화면' })
       )
     ));
 
